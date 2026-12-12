@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Rebuild apps.js from the SealSkin application catalog.
 
-Reads apps.yml from linuxserver/sealskin-apps (a path or URL) and writes
-the list the marquee shows: one entry per application, with the Webtop
-desktop variants folded into one entry per distribution.
+Reads apps.yml from linuxserver/sealskin-apps (a URL, or a local copy on
+standard input) and writes the list the marquee shows: one entry per
+application, with the Webtop desktop variants folded into one entry per
+distribution.
 
-    python3 scripts/sync-apps.py                  # fetch the catalog from GitHub
-    python3 scripts/sync-apps.py path/to/apps.yml # use a local copy
+    python3 scripts/sync-apps.py                      # fetch the catalog from GitHub
+    python3 scripts/sync-apps.py - < path/to/apps.yml # use a local copy
 """
 import json
 import re
@@ -15,7 +16,7 @@ import urllib.request
 
 import yaml
 
-CATALOG = "https://raw.githubusercontent.com/linuxserver/sealskin-apps/main/apps.yml"
+CATALOG = "https://raw.githubusercontent.com/linuxserver/sealskin-apps/HEAD/apps.yml"
 DISTROS = {
     "alpine": "Alpine",
     "arch": "Arch",
@@ -30,11 +31,12 @@ DESKTOP_IMAGES = {"kali-linux": "Kali Linux"}
 
 
 def load(source):
-    if re.match(r"^https?://", source):
-        with urllib.request.urlopen(source, timeout=30) as response:
-            return yaml.safe_load(response.read())
-    with open(source, encoding="utf-8") as handle:
-        return yaml.safe_load(handle)
+    if source == "-":
+        return yaml.safe_load(sys.stdin)
+    if not re.match(r"^https?://", source):
+        sys.exit(f"{source}: give a URL, or - with the catalog on standard input")
+    with urllib.request.urlopen(source, timeout=30) as response:
+        return yaml.safe_load(response.read())
 
 
 def main():

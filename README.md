@@ -26,7 +26,7 @@ It is a static site: no framework, no build step.
 
 ```bash
 python3 scripts/sync-apps.py                      # fetches apps.yml from GitHub
-python3 scripts/sync-apps.py ../sealskin-apps/apps.yml   # or from a local checkout
+python3 scripts/sync-apps.py - < ../sealskin-apps/apps.yml   # or from a local checkout
 ```
 
 The script needs PyYAML. It folds the Webtop desktop variants into one entry per
