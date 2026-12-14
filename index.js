@@ -200,7 +200,7 @@ function copyCode(btn) {
         const original = btn.textContent;
         btn.textContent = 'Copied';
         setTimeout(() => { btn.textContent = original; }, 2000);
-    });
+    }, () => {});
 }
 
 document.querySelectorAll('.copy-btn').forEach((btn) => btn.addEventListener('click', () => copyCode(btn)));
